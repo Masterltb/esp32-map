@@ -11,14 +11,13 @@ if grep -rEn 'AIza[0-9A-Za-z_-]{35}' --exclude-dir=node_modules --exclude-dir=.n
   fail "Phát hiện Google API key trong mã nguồn"
 fi
 
-step "Contract: fixture hợp lệ/không hợp lệ"
 if [ -f web/package.json ]; then
+  step "Web: cài dependency"
+  (cd web && npm ci)
+  step "Contract: fixture hợp lệ/không hợp lệ"
   (cd web && npm run --if-present test:contracts)
-fi
-
-if [ -f web/package.json ]; then
   step "Web: lint + typecheck + test + build"
-  (cd web && npm ci && npm run lint && npm run typecheck && npm test --if-present && npm run build)
+  (cd web && npm run lint && npm run typecheck && npm test --if-present && npm run build)
 else
   echo "(web/ chưa khởi tạo — bỏ qua)"
 fi

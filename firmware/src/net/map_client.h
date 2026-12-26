@@ -19,6 +19,9 @@ public:
     /** Conditional GET of map.jpg; remembers the ETag so unchanged maps cost no bandwidth. */
     Result fetch();
 
+    /** Drop the remembered ETag so the next fetch downloads the picture again. */
+    void forgetEtag() { etag_[0] = '\0'; }
+
 private:
     const Settings& settings_;
     uint8_t* buffer_;

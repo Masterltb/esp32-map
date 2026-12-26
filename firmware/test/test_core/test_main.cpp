@@ -2,6 +2,7 @@
 
 #include "backoff.h"
 #include "jpeg_check.h"
+#include "long_press.h"
 #include "map_url.h"
 
 void setUp() {}
@@ -56,6 +57,24 @@ void test_jpeg_check() {
     TEST_ASSERT_FALSE(core::looksLikeJpeg(ok, 2));
 }
 
+void test_long_press_fires_after_hold() {
+    core::LongPress p(300, 100);
+    TEST_ASSERT_FALSE(p.update(true, 1000));
+    TEST_ASSERT_FALSE(p.update(true, 1100));
+    TEST_ASSERT_FALSE(p.update(true, 1200));
+    TEST_ASSERT_TRUE(p.update(true, 1300));
+}
+
+void test_long_press_restarts_on_release_or_gap() {
+    core::LongPress p(200, 100);
+    p.update(true, 0);
+    p.update(false, 100);
+    TEST_ASSERT_FALSE(p.update(true, 200));
+    TEST_ASSERT_FALSE(p.update(true, 10000));  // unobserved stretch does not count
+    TEST_ASSERT_FALSE(p.update(true, 10100));
+    TEST_ASSERT_TRUE(p.update(true, 10200));
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_backoff_grows_and_caps);
@@ -64,5 +83,7 @@ int main() {
     RUN_TEST(test_map_url_rejects_bad_input);
     RUN_TEST(test_map_url_detects_truncation);
     RUN_TEST(test_jpeg_check);
+    RUN_TEST(test_long_press_fires_after_hold);
+    RUN_TEST(test_long_press_restarts_on_release_or_gap);
     return UNITY_END();
 }
