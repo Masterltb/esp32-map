@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "device-config.schema.json",
+  "title": "DeviceConfig",
+  "type": "object",
+  "required": ["schemaVersion", "map", "refreshSeconds"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "name": { "type": "string", "maxLength": 32 },
+    "map": {
+      "type": "object",
+      "required": ["lat", "lng", "zoom"],
+      "additionalProperties": false,
+      "properties": {
+        "lat": { "type": "number", "minimum": -85, "maximum": 85 },
+        "lng": { "type": "number", "minimum": -180, "maximum": 180 },
+        "zoom": { "type": "integer", "minimum": 1, "maximum": 20 },
+        "type": { "enum": ["roadmap", "satellite", "terrain", "hybrid"], "default": "roadmap" },
+        "markers": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "required": ["lat", "lng"],
+            "additionalProperties": false,
+            "properties": {
+              "lat": { "type": "number" },
+              "lng": { "type": "number" },
+              "color": { "type": "string", "pattern": "^[a-z]+$|^0x[0-9A-Fa-f]{6}$" },
+              "label": { "type": "string", "maxLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "refreshSeconds": { "type": "integer", "minimum": 15, "maximum": 3600, "default": 60 },
+    "brightness": { "type": "integer", "minimum": 0, "maximum": 100, "default": 80 },
+    "etag": { "type": "string" }
+  }
+}

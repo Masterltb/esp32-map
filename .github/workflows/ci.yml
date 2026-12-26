@@ -1,0 +1,29 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+        if: hashFiles('web/package-lock.json') != ''
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install PlatformIO
+        run: pip install platformio
+      - name: Harness gates
+        run: bash scripts/check.sh
+        env:
+          # key giả chỉ để build; key thật nằm ở Vercel
+          GOOGLE_MAPS_API_KEY: ci-dummy
+          REDIS_URL: redis://localhost:6379
+          AUTH_SECRET: ci-dummy-secret-at-least-32-characters

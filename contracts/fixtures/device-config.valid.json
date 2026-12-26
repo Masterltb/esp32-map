@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "name": "Ban lam viec",
+  "map": {
+    "lat": 10.7769,
+    "lng": 106.7009,
+    "zoom": 14,
+    "type": "roadmap",
+    "markers": [{ "lat": 10.7769, "lng": 106.7009, "color": "red", "label": "A" }]
+  },
+  "refreshSeconds": 60,
+  "brightness": 80
+}
