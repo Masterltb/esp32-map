@@ -19,13 +19,23 @@ void MapScreen::onTick(uint32_t nowMs) {
     if (static_cast<int32_t>(nowMs - nextFetchAtMs_) >= 0) refresh(nowMs);
 }
 
+void MapScreen::showImage(size_t length) {
+    hasImage_ = display::drawJpeg(gJpegBuffer, length);
+    display::drawStatusDot(hasImage_ ? display::Status::Ok : display::Status::Error);
+    if (hasImage_) {
+        backoff_.onSuccess();
+        return;
+    }
+    client_.forgetEtag();  // otherwise the server answers 304 and the bad screen stays
+    backoff_.onFailure();
+    Serial.printf("map decode failed, retry in %u ms\n", static_cast<unsigned>(backoff_.nextDelayMs()));
+}
+
 void MapScreen::refresh(uint32_t nowMs) {
     const MapClient::Result r = client_.fetch();
     switch (r.status) {
         case MapClient::Status::Updated:
-            hasImage_ = display::drawJpeg(gJpegBuffer, r.length);
-            display::drawStatusDot(hasImage_ ? display::Status::Ok : display::Status::Error);
-            backoff_.onSuccess();
+            showImage(r.length);
             break;
         case MapClient::Status::NotModified:
             display::drawStatusDot(display::Status::Ok);

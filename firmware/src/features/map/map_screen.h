@@ -13,6 +13,7 @@ public:
 
 private:
     void refresh(uint32_t nowMs);
+    void showImage(size_t length);
 
     MapClient& client_;
     core::Backoff backoff_;

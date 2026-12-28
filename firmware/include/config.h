@@ -11,6 +11,7 @@ constexpr const char* kPortalSsid = "ESP32-Map-Setup";
 constexpr uint32_t kPortalTimeoutSec = 300;
 constexpr uint8_t kResetPin = 0;             // BOOT button
 constexpr uint32_t kResetHoldMs = 3000;
+constexpr uint32_t kResetMaxSampleGapMs = 200;
 constexpr uint8_t kBacklightPin = 21;
 constexpr uint8_t kBacklightPercent = 80;
 constexpr const char* kNtpServer = "pool.ntp.org";

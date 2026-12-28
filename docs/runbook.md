@@ -29,7 +29,7 @@
 | Triệu chứng | Nguyên nhân / cách xử lý |
 |---|---|
 | "Map unavailable — HTTP 0" | Không tới được server: sai IP, tường lửa, khác mạng Wi‑Fi |
-| HTTP 401 | Sai Device ID/token → giữ BOOT 3s để đặt lại, nhập lại |
+| HTTP 401 | Sai Device ID/token → giữ BOOT khi board đang chạy tới khi hiện "Resetting..." (đừng giữ lúc cấp nguồn), rồi nhập lại |
 | HTTP 502 | Google từ chối: key sai hoặc chưa bật Static Maps / chưa bật billing |
 | HTTP 0 với https | Chưa đồng bộ giờ NTP, hoặc cert root không khớp → chạy lại `node scripts/gen-root-ca.mjs`, build lại |
 | Ảnh méo màu | Thử đổi `TJpgDec.setSwapBytes(false)` trong `drivers/display.cpp` |

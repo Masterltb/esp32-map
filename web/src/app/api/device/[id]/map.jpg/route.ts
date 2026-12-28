@@ -22,9 +22,10 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   try {
     const image = await createMapService({ apiKey: getEnv().GOOGLE_MAPS_API_KEY, cache: redis }).getImage(
       device.config.map,
+      req.headers.get("if-none-match"),
     );
     const headers = { ETag: image.etag, "Cache-Control": "private, no-cache" };
-    if (req.headers.get("if-none-match") === image.etag) {
+    if (!image.body) {
       return new NextResponse(null, { status: 304, headers });
     }
     return new NextResponse(new Uint8Array(image.body), {
