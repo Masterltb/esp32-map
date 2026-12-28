@@ -6,7 +6,8 @@ import { buildStaticMapUrl } from "./static-maps-url";
 export class UpstreamMapError extends Error {}
 
 export interface MapImage {
-  body: Buffer;
+  /** null when the caller already holds the picture identified by `etag`. */
+  body: Buffer | null;
   etag: string;
 }
 
@@ -38,8 +39,10 @@ export function createMapService(deps: MapServiceDeps) {
   }
 
   return {
-    async getImage(map: DeviceConfig["map"]): Promise<MapImage> {
+    async getImage(map: DeviceConfig["map"], knownEtag?: string | null): Promise<MapImage> {
       const etag = mapEtag(map);
+      // Answer before touching cache or Google: an unchanged map must cost nothing.
+      if (knownEtag === etag) return { body: null, etag };
       const key = `map:${etag}`;
       const hit = await cache.get(key);
       if (hit) return { body: Buffer.from(hit, "base64"), etag };

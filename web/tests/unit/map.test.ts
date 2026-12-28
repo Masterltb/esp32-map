@@ -49,8 +49,20 @@ describe("map service", () => {
     const first = await service.getImage(map);
     const second = await service.getImage(map);
     expect(fetchImpl).toHaveBeenCalledTimes(1);
-    expect(second.body.equals(first.body)).toBe(true);
+    expect(second.body).toEqual(first.body);
     expect(first.etag).toBe(mapEtag(map));
+  });
+  it("does not call Google when the device already holds this picture", async () => {
+    const { fetchImpl, service } = setup();
+    const image = await service.getImage(map, mapEtag(map));
+    expect(image).toEqual({ body: null, etag: mapEtag(map) });
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+  it("renders again when the device holds an older picture", async () => {
+    const { fetchImpl, service } = setup();
+    const image = await service.getImage(map, mapEtag({ ...map, zoom: 15 }));
+    expect(image.body).not.toBeNull();
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
   it("changes etag when the map changes", () => {
     expect(mapEtag({ ...map, zoom: 15 })).not.toBe(mapEtag(map));
